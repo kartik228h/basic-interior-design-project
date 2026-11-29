@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Status | Decora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/global.css">
+    <link rel="stylesheet" href="../../shared/chatbot/chatbot.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f7f8f5;
+            color: #1f2923;
+            font-family: "DM Sans", Arial, sans-serif;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        .status-card {
+            width: min(540px, 100%);
+            background: #ffffff;
+            border: 1px solid #dfe4de;
+            border-radius: 16px;
+            padding: 36px;
+            box-shadow: 0 12px 32px rgba(31, 41, 35, 0.06);
+        }
+        .brand {
+            font-weight: 700;
+            font-size: 18px;
+            color: #31483b;
+            text-decoration: none;
+        }
+        .badge {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .badge.pending { background: #fef3c7; color: #92400e; }
+        .badge.rejected { background: #fee2e2; color: #991b1b; }
+        .badge.suspended { background: #f3f4f6; color: #374151; }
+        h1 { margin: 14px 0 10px; font-size: 28px; letter-spacing: -0.03em; }
+        p { color: #59635c; line-height: 1.6; margin: 0 0 16px; }
+        .meta-box {
+            background: #f7f8f5;
+            border: 1px solid #dfe4de;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .meta-box div { display: flex; justify-content: space-between; padding: 6px 0; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .btn {
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #dfe4de;
+            background: #fff;
+            color: #1f2923;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: #31483b;
+            color: #fff;
+            border-color: #31483b;
+        }
+    </style>
+</head>
+<body>
+    <main class="status-card">
+        <a class="brand" href="../user/home/index.html">Decora · AI Decor</a>
+        <div id="status-badge" class="badge pending">Checking status...</div>
+        <h1 id="status-title">Account Verification</h1>
+        <p id="status-message">Loading your application details...</p>
+
+        <div class="meta-box" id="meta-box" hidden>
+            <div><span>Account Name</span><strong id="meta-name">-</strong></div>
+            <div><span>Email</span><strong id="meta-email">-</strong></div>
+            <div><span>Registered Role</span><strong id="meta-role">-</strong></div>
+            <div><span>Approval Status</span><strong id="meta-status">-</strong></div>
+            <div id="reason-row" hidden><span>Notes</span><strong id="meta-reason">-</strong></div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-primary" id="refresh-status">Refresh Status</button>
+            <button type="button" class="btn" id="logout-btn">Logout</button>
+        </div>
+    </main>
+
+    <script type="module">
+        import { apiFetch, logoutUser, resolveFrontendRoute, setStoredToken } from "../../shared/auth.js";
+
+        const badge = document.getElementById("status-badge");
+        const title = document.getElementById("status-title");
+        const message = document.getElementById("status-message");
+        const metaBox = document.getElementById("meta-box");
+
+        async function checkStatus() {
+            const { response, data } = await apiFetch("/api/auth/me");
+            if (!response.ok || !data.success || !data.user) {
+                setStoredToken("");
+                window.location.replace(resolveFrontendRoute("/login/login.html"));
+                return;
+            }
+            const user = data.user;
+            if (user.role === "customer" || (user.approval_status === "approved" && user.account_status !== "suspended")) {
+                window.location.replace(resolveFrontendRoute(data.redirectTo));
+                return;
+            }
+
+            metaBox.hidden = false;
+            document.getElementById("meta-name").textContent = user.name;
+            document.getElementById("meta-email").textContent = user.email;
+            document.getElementById("meta-role").textContent = user.role.replace("_", " ");
+            document.getElementById("meta-status").textContent = user.approval_status;
+
+            if (user.rejection_reason) {
+                document.getElementById("reason-row").hidden = false;
+                document.getElementById("meta-reason").textContent = user.rejection_reason;
+            }
+
+            badge.className = `badge ${user.approval_status}`;
+            badge.textContent = user.approval_status;
+
+            if (user.approval_status === "pending") {
+                title.textContent = "Application Under Review";
+                message.textContent = "Thank you for applying to join Decora! Your professional account is currently pending verification. Full dashboard access will unlock once your application is approved.";
+            } else if (user.approval_status === "rejected") {
+                title.textContent = "Application Not Approved";
+                message.textContent = "Your professional application was not approved at this time. Please review the notes below or contact Decora support for next steps.";
+            } else if (user.approval_status === "suspended" || user.account_status === "suspended") {
+                badge.className = "badge suspended";
+                badge.textContent = "suspended";
+                title.textContent = "Account Suspended";
+                message.textContent = "Your professional account has been suspended and dashboard access is currently disabled. Please contact Decora support.";
+            }
+        }
+
+        document.getElementById("refresh-status").addEventListener("click", checkStatus);
+        document.getElementById("logout-btn").addEventListener("click", logoutUser);
+        checkStatus();
+    </script>
+    <script type="module" src="../../shared/chatbot/chatbot.js"></script>
+</body>
+</html>

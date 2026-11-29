@@ -196,3 +196,40 @@ reviewForm.addEventListener("submit", (event) => {
   reviewForm.hidden = true;
   addReviewButton.setAttribute("aria-expanded", "false");
 });
+
+const contactArchBtn = document.getElementById("contact-architect-btn");
+if (contactArchBtn && name) {
+  contactArchBtn.addEventListener("click", async () => {
+    const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
+    const token = localStorage.getItem("decora_auth_token") || "";
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const requirements = window.prompt(`Send a project inquiry to ${name}:`);
+    if (!requirements || !requirements.trim()) return;
+    try {
+      const res = await fetch(`${apiBase}/api/customer/requests`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          architect_name: name,
+          project_type: "Architecture & Interior",
+          requirements: requirements.trim()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        alert("Please login as a customer to send a project inquiry.");
+        window.location.href = "../../../../login/login.html";
+        return;
+      }
+      if (!res.ok) {
+        alert(data.message || "Could not send inquiry.");
+        return;
+      }
+      alert(`Project inquiry sent to ${name}!`);
+    } catch {
+      alert("Unable to reach backend server.");
+    }
+  });
+}

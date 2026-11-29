@@ -246,8 +246,10 @@ const furniture_details = {
 
 let selectedCategory = "all";
 
+let sellerProducts = [];
+
 function getFurnitureProducts() {
-    return Object.entries(furniture_details).flatMap(([category, subcategories]) =>
+    const staticProducts = Object.entries(furniture_details).flatMap(([category, subcategories]) =>
         Object.entries(subcategories).flatMap(([subcategory, products]) =>
             Object.entries(products).map(([productKey, product]) => ({
                 ...product,
@@ -257,6 +259,26 @@ function getFurnitureProducts() {
             }))
         )
     );
+    return [...sellerProducts, ...staticProducts];
+}
+
+async function loadSellerMarketplaceProducts() {
+    try {
+        const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
+        const res = await fetch(`${apiBase}/api/marketplace/products`);
+        const data = await res.json();
+        if (res.ok && data.success && Array.isArray(data.products)) {
+            sellerProducts = data.products.map((p) => ({
+                ...p,
+                price: p.effective_price ?? p.price,
+                image: p.image && p.image.startsWith("/uploads/") ? `${apiBase}${p.image}` : p.image,
+                rating: p.rating || 4.5
+            }));
+            renderFurniture();
+        }
+    } catch {
+        // Fallback silently to static catalog when backend is offline
+    }
 }
 
 // The homepage reuses this catalog without duplicating product data.
@@ -346,6 +368,7 @@ if (sortFurniture) {
 }
 
 renderFurniture();
+loadSellerMarketplaceProducts();
 
 const furnitureContainer = document.getElementById("furniture");
 
@@ -358,14 +381,16 @@ furnitureContainer.addEventListener("click", (event) => {
     }
 
     const furnitureId = card.dataset.id;
-    const category = furnitureId.split("-")[0];
     const product = getFurnitureProducts().find((item) => item.id === furnitureId);
+    const knownFolders = new Set(["bed", "chair", "chandelier", "fan", "sofa", "table", "vase"]);
+    const rawCat = product ? product.category : furnitureId.split("-")[0];
+    const detailsFolder = knownFolders.has(rawCat) ? rawCat : "table";
 
     if (product) {
         sessionStorage.setItem("selectedFurniture", JSON.stringify(product));
     }
 
     window.location.href =
-        `../furniture_details/${category}/index.html?id=${encodeURIComponent(furnitureId)}`;
+        `../furniture_details/${detailsFolder}/index.html?id=${encodeURIComponent(furnitureId)}`;
 });
 }

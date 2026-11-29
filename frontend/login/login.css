@@ -16,11 +16,16 @@ body {
 }
 
 .login-box {
-    width: min(360px, 100%);
+    width: min(400px, 100%);
     padding: 32px;
     border: 1px solid #dfe4de;
     border-radius: 12px;
     background: #ffffff;
+    transition: width 0.2s ease;
+}
+
+.login-box.register-mode {
+    width: min(500px, 100%);
 }
 
 .logo {
@@ -31,13 +36,13 @@ body {
 }
 
 h1 {
-    margin: 28px 0 6px;
+    margin: 24px 0 6px;
     font-size: 30px;
     letter-spacing: -0.04em;
 }
 
-.login-box > p {
-    margin: 0 0 22px;
+.login-box section > p:not(.signup-text) {
+    margin: 0 0 20px;
     color: #747d76;
     font-size: 14px;
 }
@@ -50,19 +55,35 @@ label {
     font-weight: 600;
 }
 
-input {
+input,
+select,
+textarea {
     width: 100%;
-    height: 44px;
-    padding: 0 12px;
+    padding: 10px 12px;
     border: 1px solid #dfe4de;
     border-radius: 7px;
     background: white;
+    font-family: inherit;
+    font-size: 14px;
     outline: none;
 }
 
-input:focus { border-color: #31483b; }
+input,
+select {
+    height: 44px;
+}
 
-button {
+textarea {
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #31483b;
+}
+
+button[type="submit"] {
     width: 100%;
     height: 44px;
     margin-top: 20px;
@@ -75,9 +96,65 @@ button {
     cursor: pointer;
 }
 
+button[type="submit"]:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.role-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.role-pill {
+    padding: 9px 8px;
+    border: 1px solid #dfe4de;
+    border-radius: 7px;
+    background: #f7f8f5;
+    color: #59635c;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.role-pill.active {
+    background: #31483b;
+    border-color: #31483b;
+    color: #ffffff;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.auth-alert {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.auth-alert.info {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #a7f3d0;
+}
+
 .signup-text {
     margin: 16px 0 10px !important;
     text-align: center;
+    font-size: 14px;
+    color: #747d76;
 }
 
 .signup-text a,

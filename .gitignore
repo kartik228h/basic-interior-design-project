@@ -1,1 +1,23 @@
+
+# Archives
 *.zip
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# SQLite databases
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Runtime uploads
+backend/uploads/*
+
+# Logs
+*.log
+npm-debug.log*
