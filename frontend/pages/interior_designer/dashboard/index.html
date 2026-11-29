@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interior Designer Dashboard | Decora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../../shared/global.css">
+    <link rel="stylesheet" href="../../../shared/dashboard.css">
+    <link rel="stylesheet" href="../../../shared/chatbot/chatbot.css">
+    <script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+    <div class="dash-shell">
+        <aside class="dash-sidebar" id="sidebar">
+            <div class="dash-brand">
+                <a href="./index.html">Decora</a>
+                <span class="role-tag">Designer</span>
+            </div>
+            <nav class="dash-nav" id="dash-nav">
+                <button class="nav-item active" data-panel="overview">Overview</button>
+                <button class="nav-item" data-panel="profile">My Profile</button>
+                <button class="nav-item" data-panel="portfolio">My Portfolio</button>
+                <button class="nav-item" data-panel="requests">Client Requests <span class="nav-badge" id="badge-requests" hidden>0</span></button>
+                <button class="nav-item" data-panel="messages">Messages <span class="nav-badge" id="badge-messages" hidden>0</span></button>
+                <button class="nav-item" data-panel="consultations">Consultations</button>
+                <button class="nav-item" data-panel="projects">My Projects</button>
+                <button class="nav-item" data-panel="services">Services &amp; Pricing</button>
+                <button class="nav-item" data-panel="availability">Availability</button>
+                <button class="nav-item" data-panel="reviews">Reviews &amp; Ratings</button>
+                <button class="nav-item" data-panel="notifications">Notifications <span class="nav-badge" id="badge-notif" hidden>0</span></button>
+                <button class="nav-item" data-panel="settings">Settings</button>
+                <button class="nav-item danger" id="logout-btn">Logout</button>
+            </nav>
+        </aside>
+
+        <div class="dash-main">
+            <header class="dash-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+                    <h1 class="topbar-title" id="panel-title">Overview</h1>
+                </div>
+                <div class="topbar-user">
+                    <span id="user-display-name">Loading...</span>
+                </div>
+            </header>
+
+            <main class="dash-content">
+                <!-- OVERVIEW -->
+                <section class="panel active" id="panel-overview">
+                    <div class="stats-grid" id="overview-stats"></div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header"><h3>Recent Messages</h3></div>
+                            <div id="overview-messages" class="empty-box">No recent messages.</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h3>Upcoming Consultations</h3></div>
+                            <div id="overview-consultations" class="empty-box">No upcoming consultations.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY PROFILE -->
+                <section class="panel" id="panel-profile">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Professional Profile</h2>
+                            <span class="pill success" id="profile-verified-badge">Verified Designer</span>
+                        </div>
+                        <form id="profile-form" class="form-grid">
+                            <div class="field"><label>Full Name</label><input id="prof-name" required></div>
+                            <div class="field"><label>Professional Title</label><input id="prof-title" placeholder="e.g. Principal Interior Designer"></div>
+                            <div class="field"><label>Email</label><input id="prof-email" disabled></div>
+                            <div class="field"><label>Contact Number</label><input id="prof-phone"></div>
+                            <div class="field"><label>City</label><input id="prof-city"></div>
+                            <div class="field"><label>Location / Studio Address</label><input id="prof-location"></div>
+                            <div class="field"><label>Years of Experience</label><input type="number" id="prof-exp" min="0"></div>
+                            <div class="field"><label>Qualifications</label><input id="prof-qual"></div>
+                            <div class="field"><label>Certifications</label><input id="prof-cert"></div>
+                            <div class="field"><label>Languages Spoken (comma-separated)</label><input id="prof-lang" placeholder="English, Hindi"></div>
+                            <div class="field"><label>Areas of Specialization (comma-separated)</label><input id="prof-spec" placeholder="Residential Interiors, Kitchen Design"></div>
+                            <div class="field"><label>Preferred Design Styles (comma-separated)</label><input id="prof-styles" placeholder="Modern, Minimalist, Scandinavian"></div>
+                            <div class="field full"><label>Profile Photo URL or Upload</label>
+                                <div style="display:flex;gap:8px;align-items:center;">
+                                    <input id="prof-photo" placeholder="https://... or /uploads/...">
+                                    <input type="file" id="prof-photo-file" accept="image/png,image/jpeg,image/webp" style="max-width:220px;">
+                                </div>
+                            </div>
+                            <div class="field full"><label>Short Introduction</label><input id="prof-intro"></div>
+                            <div class="field full"><label>Detailed Biography</label><textarea id="prof-bio" rows="4"></textarea></div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Save Profile</button></div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- MY PORTFOLIO -->
+                <section class="panel" id="panel-portfolio">
+                    <div class="card">
+                        <div class="card-header"><h2>Add Portfolio Project</h2></div>
+                        <form id="portfolio-form" class="form-grid">
+                            <div class="field"><label>Project Title</label><input id="port-title" required></div>
+                            <div class="field"><label>Room Category</label>
+                                <select id="port-room">
+                                    <option>Living Room</option><option>Bedroom</option><option>Kitchen</option>
+                                    <option>Bathroom</option><option>Office</option><option>Full Home</option>
+                                </select>
+                            </div>
+                            <div class="field"><label>Design Style</label>
+                                <select id="port-style">
+                                    <option>Modern</option><option>Minimalist</option><option>Contemporary</option>
+                                    <option>Traditional</option><option>Scandinavian</option><option>Industrial</option>
+                                    <option>Luxury</option><option>Bohemian</option>
+                                </select>
+                            </div>
+                            <div class="field"><label>Project Location</label><input id="port-location"></div>
+                            <div class="field"><label>Completion Date</label><input type="date" id="port-date"></div>
+                            <div class="field"><label>Project Photo Upload / URL</label>
+                                <input id="port-image" placeholder="Image URL or upload below">
+                                <input type="file" id="port-image-file" accept="image/png,image/jpeg,image/webp" style="margin-top:6px;">
+                            </div>
+                            <div class="field"><label>Before Image URL (optional)</label><input id="port-before"></div>
+                            <div class="field"><label>After Image URL (optional)</label><input id="port-after"></div>
+                            <div class="field full"><label>Description</label><textarea id="port-desc" rows="3"></textarea></div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Add to Portfolio</button></div>
+                        </form>
+                    </div>
+                    <div class="grid-3" id="portfolio-grid"></div>
+                </section>
+
+                <!-- CLIENT REQUESTS -->
+                <section class="panel" id="panel-requests">
+                    <div class="card">
+                        <div class="card-header"><h2>Client Requests &amp; Leads</h2></div>
+                        <div class="table-wrap" id="requests-container"></div>
+                    </div>
+                </section>
+
+                <!-- MESSAGES -->
+                <section class="panel" id="panel-messages">
+                    <div class="chat-layout">
+                        <div class="chat-list">
+                            <div class="chat-search"><input type="search" id="chat-search-input" placeholder="Search conversations..."></div>
+                            <div class="chat-threads" id="chat-threads"></div>
+                        </div>
+                        <div class="chat-window-pane">
+                            <div class="card-header" style="padding:14px 16px;border-bottom:1px solid var(--dash-border);margin:0;">
+                                <strong id="active-chat-title">Select a conversation</strong>
+                            </div>
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="empty-box">Choose a conversation to view messages.</div>
+                            </div>
+                            <form class="chat-compose" id="chat-compose-form" hidden>
+                                <input type="text" id="chat-input" placeholder="Write a message...">
+                                <input type="file" id="chat-file" accept="image/png,image/jpeg,image/webp,application/pdf" style="max-width:170px;">
+                                <button type="submit" class="btn btn-primary">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CONSULTATIONS -->
+                <section class="panel" id="panel-consultations">
+                    <div class="card">
+                        <div class="card-header"><h2>Consultation Schedule</h2></div>
+                        <div class="table-wrap" id="consultations-container"></div>
+                    </div>
+                </section>
+
+                <!-- PROJECTS -->
+                <section class="panel" id="panel-projects">
+                    <div class="card">
+                        <div class="card-header"><h2>Active &amp; Completed Projects</h2></div>
+                        <div id="projects-container"></div>
+                    </div>
+                </section>
+
+                <!-- SERVICES & PRICING -->
+                <section class="panel" id="panel-services">
+                    <div class="card">
+                        <div class="card-header"><h2>Add Service Package</h2></div>
+                        <form id="service-form" class="form-grid">
+                            <div class="field"><label>Service Name</label><input id="srv-name" required></div>
+                            <div class="field"><label>Room Category</label><input id="srv-room" placeholder="e.g. Living Room"></div>
+                            <div class="field"><label>Service Type</label><input id="srv-type" placeholder="e.g. Full Design & 3D Render"></div>
+                            <div class="field"><label>Starting Price (₹)</label><input type="number" id="srv-price" min="0" required></div>
+                            <div class="field"><label>Estimated Delivery Time</label><input id="srv-delivery" placeholder="e.g. 2-3 weeks"></div>
+                            <div class="field"><label>Included Features</label><input id="srv-features" placeholder="2D layout, 3D visuals, shopping list"></div>
+                            <div class="field full"><label>Description</label><textarea id="srv-desc" rows="2"></textarea></div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Add Service</button></div>
+                        </form>
+                    </div>
+                    <div class="grid-3" id="services-grid"></div>
+                </section>
+
+                <!-- AVAILABILITY -->
+                <section class="panel" id="panel-availability">
+                    <div class="card">
+                        <div class="card-header"><h2>Availability &amp; Working Hours</h2></div>
+                        <form id="availability-form" class="form-grid">
+                            <div class="field full"><label>Available Days (comma-separated)</label><input id="avail-days" value="Mon, Tue, Wed, Thu, Fri"></div>
+                            <div class="field"><label>Start Hour</label><input type="time" id="avail-start" value="10:00"></div>
+                            <div class="field"><label>End Hour</label><input type="time" id="avail-end" value="18:00"></div>
+                            <div class="field"><label>Slot Duration (minutes)</label><input type="number" id="avail-slot" value="60" min="15"></div>
+                            <div class="field"><label>Unavailable Dates (YYYY-MM-DD, comma-separated)</label><input id="avail-unavail" placeholder="2026-12-25, 2026-12-31"></div>
+                            <div class="field full">
+                                <label><input type="checkbox" id="avail-leave" style="width:auto;height:auto;margin-right:8px;">Currently on temporary leave (pause new consultation bookings)</label>
+                            </div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Save Availability</button></div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- REVIEWS -->
+                <section class="panel" id="panel-reviews">
+                    <div class="card">
+                        <div class="card-header"><h2>Client Reviews &amp; Ratings</h2></div>
+                        <div id="reviews-container"></div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS -->
+                <section class="panel" id="panel-notifications">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Notifications</h2>
+                            <button class="btn btn-sm" id="mark-all-read">Mark all read</button>
+                        </div>
+                        <div id="notifications-container"></div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section class="panel" id="panel-settings">
+                    <div class="card">
+                        <div class="card-header"><h2>Account Settings</h2></div>
+                        <p id="settings-summary"></p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="../../../shared/chatbot/chatbot.js"></script>
+</body>
+</html>

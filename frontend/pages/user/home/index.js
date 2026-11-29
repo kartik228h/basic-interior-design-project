@@ -262,6 +262,9 @@ async function generateRoom() {
         aiResult.hidden = true;
         resultActions.hidden = false;
         downloadResult.href = result.generatedImage;
+        if (typeof window.decoraOnAiGenerated === "function") {
+            window.decoraOnAiGenerated(result.generatedImage);
+        }
         previewStatus.textContent = `${selectedStyleName} design complete`;
         showMessage(missingReferences.length
             ? `Design generated. Reference images unavailable for: ${missingReferences.join(", ")}.`

@@ -121,8 +121,48 @@ function renderCart() {
     checkoutButton.disabled = false;
 }
 
-document.getElementById("checkout-button").addEventListener("click", () => {
-    alert("Checkout is ready for the selected furniture items.");
+document.getElementById("checkout-button").addEventListener("click", async () => {
+    if (!cart.length) return;
+    const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
+    const token = localStorage.getItem("decora_auth_token") || "";
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    try {
+        const meRes = await fetch(`${apiBase}/api/auth/me`, { headers, credentials: "include" });
+        const meData = await meRes.json().catch(() => ({}));
+        if (!meRes.ok || !meData.user) {
+            alert("Please login as a customer to complete your order.");
+            window.location.href = "../../../login/login.html";
+            return;
+        }
+        if (meData.user.role !== "customer") {
+            alert("Only customer accounts can place furniture orders.");
+            return;
+        }
+        const address = window.prompt("Enter your delivery address:");
+        if (!address || !address.trim()) return;
+
+        const orderRes = await fetch(`${apiBase}/api/marketplace/orders`, {
+            method: "POST",
+            headers,
+            credentials: "include",
+            body: JSON.stringify({
+                delivery_address: address.trim(),
+                items: cart.map((item) => ({ id: item.id, name: item.name, price: item.price, quantity: item.quantity }))
+            })
+        });
+        const orderData = await orderRes.json().catch(() => ({}));
+        if (!orderRes.ok || !orderData.success) {
+            alert(orderData.message || "Could not place order.");
+            return;
+        }
+        cart = [];
+        saveCart();
+        alert(`Order #${orderData.orderId} placed successfully! Total: ₹${Number(orderData.totalAmount).toLocaleString("en-IN")}`);
+    } catch {
+        alert("Checkout is ready for the selected furniture items (backend offline).");
+    }
 });
 
 document.getElementById("cart-items").addEventListener("click", (event) => {

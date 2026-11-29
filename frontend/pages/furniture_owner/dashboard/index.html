@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furniture Owner Dashboard | Decora</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../../shared/global.css">
+    <link rel="stylesheet" href="../../../shared/dashboard.css">
+    <link rel="stylesheet" href="../../../shared/chatbot/chatbot.css">
+    <script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+    <div class="dash-shell">
+        <aside class="dash-sidebar" id="sidebar">
+            <div class="dash-brand">
+                <a href="./index.html">Decora</a>
+                <span class="role-tag">Seller</span>
+            </div>
+            <nav class="dash-nav" id="dash-nav">
+                <button class="nav-item active" data-panel="overview">Overview</button>
+                <button class="nav-item" data-panel="store">Store Profile</button>
+                <button class="nav-item" data-panel="products">My Products</button>
+                <button class="nav-item" data-panel="add-product">Add New Product</button>
+                <button class="nav-item" data-panel="inventory">Inventory Management</button>
+                <button class="nav-item" data-panel="orders">Orders <span class="nav-badge" id="badge-orders" hidden>0</span></button>
+                <button class="nav-item" data-panel="customers">Customers</button>
+                <button class="nav-item" data-panel="reviews">Reviews &amp; Ratings</button>
+                <button class="nav-item" data-panel="offers">Offers &amp; Discounts</button>
+                <button class="nav-item" data-panel="analytics">Sales Analytics</button>
+                <button class="nav-item" data-panel="shipping">Shipping &amp; Delivery</button>
+                <button class="nav-item" data-panel="messages">Messages</button>
+                <button class="nav-item" data-panel="notifications">Notifications <span class="nav-badge" id="badge-notif" hidden>0</span></button>
+                <button class="nav-item" data-panel="settings">Settings</button>
+                <button class="nav-item danger" id="logout-btn">Logout</button>
+            </nav>
+        </aside>
+
+        <div class="dash-main">
+            <header class="dash-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+                    <h1 class="topbar-title" id="panel-title">Overview</h1>
+                </div>
+                <div class="topbar-user">
+                    <span id="user-display-name">Loading...</span>
+                </div>
+            </header>
+
+            <main class="dash-content">
+                <!-- OVERVIEW -->
+                <section class="panel active" id="panel-overview">
+                    <div class="stats-grid" id="overview-stats"></div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header"><h3>Recent Orders</h3></div>
+                            <div id="overview-orders" class="empty-box">No orders yet.</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h3>Best-Selling Products</h3></div>
+                            <div id="overview-best" class="empty-box">No sales yet.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STORE PROFILE -->
+                <section class="panel" id="panel-store">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Store Profile</h2>
+                            <span class="pill success">Approved Store</span>
+                        </div>
+                        <form id="store-form" class="form-grid">
+                            <div class="field"><label>Store Name</label><input id="store-name" required></div>
+                            <div class="field"><label>Owner Name</label><input id="store-owner" required></div>
+                            <div class="field"><label>Business Email</label><input id="store-email" type="email"></div>
+                            <div class="field"><label>Contact Number</label><input id="store-phone"></div>
+                            <div class="field"><label>Business Type</label><input id="store-type"></div>
+                            <div class="field"><label>Registration / GST Info</label><input id="store-reg"></div>
+                            <div class="field"><label>City</label><input id="store-city"></div>
+                            <div class="field"><label>State</label><input id="store-state"></div>
+                            <div class="field"><label>PIN Code</label><input id="store-pin"></div>
+                            <div class="field"><label>Business Address</label><input id="store-address"></div>
+                            <div class="field"><label>Store Logo URL or Upload</label>
+                                <input id="store-logo" placeholder="URL or upload below">
+                                <input type="file" id="store-logo-file" accept="image/png,image/jpeg,image/webp" style="margin-top:6px;">
+                            </div>
+                            <div class="field"><label>Customer Support Info</label><input id="store-support"></div>
+                            <div class="field full"><label>Shipping Information</label><input id="store-shipping"></div>
+                            <div class="field full"><label>Business Description</label><textarea id="store-desc" rows="3"></textarea></div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Save Store Profile</button></div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- MY PRODUCTS -->
+                <section class="panel" id="panel-products">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>My Products</h2>
+                            <button class="btn btn-primary btn-sm" id="goto-add-product">+ Add Product</button>
+                        </div>
+                        <div class="table-wrap" id="products-table"></div>
+                    </div>
+                </section>
+
+                <!-- ADD / EDIT PRODUCT -->
+                <section class="panel" id="panel-add-product">
+                    <div class="card">
+                        <div class="card-header"><h2 id="product-form-title">Add New Furniture Product</h2></div>
+                        <form id="product-form" class="form-grid">
+                            <input type="hidden" id="prod-edit-id">
+                            <div class="field"><label>Product Name</label><input id="prod-name" required></div>
+                            <div class="field"><label>Category</label>
+                                <select id="prod-cat" required>
+                                    <option value="sofa">Sofa</option>
+                                    <option value="chair">Chair</option>
+                                    <option value="table">Table</option>
+                                    <option value="bed">Bed</option>
+                                    <option value="fan">Fan</option>
+                                    <option value="chandelier">Chandelier</option>
+                                    <option value="vase">Vase</option>
+                                    <option value="lighting">Lighting</option>
+                                    <option value="storage">Storage</option>
+                                </select>
+                            </div>
+                            <div class="field"><label>Price (₹)</label><input type="number" id="prod-price" min="1" required></div>
+                            <div class="field"><label>Discount Price (₹, optional)</label><input type="number" id="prod-discount" min="0"></div>
+                            <div class="field"><label>SKU / Product Code</label><input id="prod-sku"></div>
+                            <div class="field"><label>Available Quantity</label><input type="number" id="prod-stock" min="0" value="10" required></div>
+                            <div class="field"><label>Material</label><input id="prod-material" placeholder="e.g. Teak Wood, Velvet"></div>
+                            <div class="field"><label>Color</label><input id="prod-color"></div>
+                            <div class="field"><label>Dimensions</label><input id="prod-dim" placeholder="e.g. 200 x 90 x 85 cm"></div>
+                            <div class="field"><label>Weight</label><input id="prod-weight" placeholder="e.g. 32 kg"></div>
+                            <div class="field"><label>Brand</label><input id="prod-brand"></div>
+                            <div class="field"><label>Status</label>
+                                <select id="prod-status">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="field full"><label>Product Image URL or Upload</label>
+                                <div style="display:flex;gap:8px;align-items:center;">
+                                    <input id="prod-image" placeholder="https://... or /uploads/...">
+                                    <input type="file" id="prod-image-file" accept="image/png,image/jpeg,image/webp" style="max-width:220px;">
+                                </div>
+                            </div>
+                            <div class="field full"><label>Delivery Information</label><input id="prod-delivery" placeholder="Delivered in 5-7 business days"></div>
+                            <div class="field full"><label>Specifications</label><input id="prod-specs"></div>
+                            <div class="field full"><label>Description</label><textarea id="prod-desc" rows="3"></textarea></div>
+                            <div class="full" style="display:flex;gap:10px;">
+                                <button type="submit" class="btn btn-primary" id="prod-submit-btn">Publish Product</button>
+                                <button type="button" class="btn" id="prod-cancel-edit" hidden>Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- INVENTORY -->
+                <section class="panel" id="panel-inventory">
+                    <div class="card">
+                        <div class="card-header"><h2>Inventory Management</h2></div>
+                        <div class="table-wrap" id="inventory-table"></div>
+                    </div>
+                </section>
+
+                <!-- ORDERS -->
+                <section class="panel" id="panel-orders">
+                    <div class="card">
+                        <div class="card-header"><h2>Orders for Your Products</h2></div>
+                        <div class="table-wrap" id="orders-table"></div>
+                    </div>
+                </section>
+
+                <!-- CUSTOMERS -->
+                <section class="panel" id="panel-customers">
+                    <div class="card">
+                        <div class="card-header"><h2>Your Store Customers</h2></div>
+                        <div class="table-wrap" id="customers-table"></div>
+                    </div>
+                </section>
+
+                <!-- REVIEWS -->
+                <section class="panel" id="panel-reviews">
+                    <div class="card">
+                        <div class="card-header"><h2>Product Reviews &amp; Ratings</h2></div>
+                        <div id="reviews-container"></div>
+                    </div>
+                </section>
+
+                <!-- OFFERS & DISCOUNTS -->
+                <section class="panel" id="panel-offers">
+                    <div class="card">
+                        <div class="card-header"><h2>Create Product Offer</h2></div>
+                        <form id="offer-form" class="form-grid">
+                            <div class="field"><label>Select Product</label><select id="offer-product" required></select></div>
+                            <div class="field"><label>Discount Price (₹)</label><input type="number" id="offer-price" min="1" required></div>
+                            <div class="field"><label>Start Date</label><input type="date" id="offer-start"></div>
+                            <div class="field"><label>End Date</label><input type="date" id="offer-end"></div>
+                            <div class="full"><button type="submit" class="btn btn-primary">Apply Offer</button></div>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>Active Offers</h3></div>
+                        <div class="table-wrap" id="offers-table"></div>
+                    </div>
+                </section>
+
+                <!-- SALES ANALYTICS -->
+                <section class="panel" id="panel-analytics">
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header"><h3>Order Status Distribution</h3></div>
+                            <div id="analytics-status"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h3>Product-wise Sales &amp; Revenue</h3></div>
+                            <div id="analytics-products"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SHIPPING -->
+                <section class="panel" id="panel-shipping">
+                    <div class="card">
+                        <div class="card-header"><h2>Shipping &amp; Delivery Management</h2></div>
+                        <div class="table-wrap" id="shipping-table"></div>
+                    </div>
+                </section>
+
+                <!-- MESSAGES -->
+                <section class="panel" id="panel-messages">
+                    <div class="chat-layout">
+                        <div class="chat-list">
+                            <div class="chat-search"><input type="search" id="chat-search-input" placeholder="Search conversations..."></div>
+                            <div class="chat-threads" id="chat-threads"></div>
+                        </div>
+                        <div class="chat-window-pane">
+                            <div class="card-header" style="padding:14px 16px;border-bottom:1px solid var(--dash-border);margin:0;">
+                                <strong id="active-chat-title">Select a conversation</strong>
+                            </div>
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="empty-box">Choose a customer conversation to view messages.</div>
+                            </div>
+                            <form class="chat-compose" id="chat-compose-form" hidden>
+                                <input type="text" id="chat-input" placeholder="Reply to customer...">
+                                <button type="submit" class="btn btn-primary">Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS -->
+                <section class="panel" id="panel-notifications">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Notifications</h2>
+                            <button class="btn btn-sm" id="mark-all-read">Mark all read</button>
+                        </div>
+                        <div id="notifications-container"></div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section class="panel" id="panel-settings">
+                    <div class="card">
+                        <div class="card-header"><h2>Seller Account Settings</h2></div>
+                        <p id="settings-summary"></p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="../../../shared/chatbot/chatbot.js"></script>
+</body>
+</html>

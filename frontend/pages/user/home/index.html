@@ -161,6 +161,15 @@
               <button type="button" id="try-another">Try another design</button>
             </div>
           </div>
+          <div id="ai-reality-banner" hidden style="padding:14px 18px;border-top:1px solid #dfe4de;background:#f7f8f5;">
+            <p style="margin:0 0 10px;font-weight:700;font-size:14px;color:#1f2923;">Want to turn this design into reality?</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-find-designer" style="padding:7px 12px;border-radius:7px;border:0;background:#31483b;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Find an Interior Designer</button>
+              <a href="../architects/architect_list/index.html" style="padding:7px 12px;border-radius:7px;border:1px solid #dfe4de;background:#fff;color:#1f2923;font-size:12px;font-weight:600;text-decoration:none;">Contact an Architect</a>
+              <button type="button" id="btn-share-design" style="padding:7px 12px;border-radius:7px;border:1px solid #dfe4de;background:#fff;color:#1f2923;font-size:12px;font-weight:600;cursor:pointer;">Share Generated Design</button>
+              <button type="button" id="btn-book-consult" style="padding:7px 12px;border-radius:7px;border:1px solid #dfe4de;background:#fff;color:#1f2923;font-size:12px;font-weight:600;cursor:pointer;">Book Consultation</button>
+            </div>
+          </div>
         </aside>
       </section>
 
@@ -201,6 +210,7 @@
       <p class="ai-message" id="ai-message" role="status" aria-live="polite"></p>
     </main>
 
+    <script type="module" src="../../../shared/customer_hub.js"></script>
     <script type="module" src="../../../shared/chatbot/chatbot.js"></script>
   </body>
 </html>
