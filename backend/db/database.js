@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { catalogArchitects, catalogArchitectPortfolios, catalogProducts } from "./catalogData.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -211,6 +212,31 @@ CREATE TABLE IF NOT EXISTS products (
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS catalog_architects (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    experience INTEGER NOT NULL DEFAULT 0,
+    rating REAL NOT NULL DEFAULT 0,
+    location TEXT DEFAULT '',
+    specialization TEXT DEFAULT '',
+    image TEXT DEFAULT '',
+    portfolio_json TEXT NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS catalog_products (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    subcategory TEXT NOT NULL DEFAULT 'general',
+    price REAL NOT NULL,
+    rating REAL NOT NULL DEFAULT 4.5,
+    material TEXT DEFAULT '',
+    image TEXT DEFAULT '',
+    stock_quantity INTEGER NOT NULL DEFAULT 10,
+    sold_quantity INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'inactive'))
+);
+
 CREATE TABLE IF NOT EXISTS offers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     owner_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -297,10 +323,47 @@ CREATE TABLE IF NOT EXISTS notifications (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_products_owner ON products(owner_user_id);
+CREATE INDEX IF NOT EXISTS idx_catalog_products_category ON catalog_products(category, status);
 CREATE INDEX IF NOT EXISTS idx_order_items_owner ON order_items(owner_user_id);
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_requests_prof ON client_requests(professional_user_id);
 `);
+
+const insertCatalogArchitect = db.prepare(`
+    INSERT OR IGNORE INTO catalog_architects
+        (id, name, experience, rating, location, specialization, image, portfolio_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+`);
+for (const architect of catalogArchitects) {
+    insertCatalogArchitect.run(
+        architect.id,
+        architect.name,
+        architect.experience,
+        architect.rating,
+        architect.location,
+        architect.specialization,
+        architect.image,
+        JSON.stringify(catalogArchitectPortfolios[architect.id] || null)
+    );
+}
+
+const insertCatalogProduct = db.prepare(`
+    INSERT OR IGNORE INTO catalog_products
+        (id, name, category, subcategory, price, rating, material, image)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+`);
+for (const product of catalogProducts) {
+    insertCatalogProduct.run(
+        product.id,
+        product.name,
+        product.category,
+        product.subcategory,
+        product.price,
+        product.rating,
+        product.material,
+        product.image
+    );
+}
 
 export const ROLE_DESTINATIONS = {
     customer: "/pages/user/home/index.html",

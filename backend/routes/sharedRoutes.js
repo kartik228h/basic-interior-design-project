@@ -62,9 +62,7 @@ router.get("/marketplace/designers", (_req, res) => {
         ORDER BY dp.years_experience DESC, u.created_at DESC
     `).all();
 
-    res.json({
-        success: true,
-        designers: rows.map((d) => ({
+    const designers = rows.map((d) => ({
             id: d.user_id,
             name: d.name,
             professional_title: d.professional_title,
@@ -83,11 +81,62 @@ router.get("/marketplace/designers", (_req, res) => {
             availability: parseJsonSafe(d.availability_json, {}),
             avg_rating: Number((d.avg_rating || 0).toFixed(1)),
             review_count: d.review_count || 0
-        }))
+        }));
+    const catalogDesigners = db.prepare("SELECT * FROM catalog_architects ORDER BY experience DESC, name ASC").all();
+
+    res.json({
+        success: true,
+        designers: [
+            ...designers,
+            ...catalogDesigners.map((d) => ({
+                id: `catalog-${d.id}`,
+                name: d.name,
+                years_experience: d.experience,
+                avg_rating: d.rating,
+                city: d.location,
+                specializations: [d.specialization],
+                profile_photo: d.image,
+                is_catalog: true
+            }))
+        ]
     });
 });
 
 router.get("/marketplace/designers/:id", (req, res) => {
+    if (String(req.params.id).startsWith("catalog-")) {
+        const catalogId = String(req.params.id).slice("catalog-".length);
+        const d = db.prepare("SELECT * FROM catalog_architects WHERE id = ?").get(catalogId);
+        if (!d) return res.status(404).json({ success: false, message: "Architect not found." });
+
+        let portfolio = null;
+        try {
+            portfolio = JSON.parse(d.portfolio_json);
+        } catch {
+            portfolio = null;
+        }
+        return res.json({
+            success: true,
+            designer: {
+                id: `catalog-${d.id}`,
+                name: d.name,
+                years_experience: d.experience,
+                avg_rating: d.rating,
+                city: d.location,
+                specializations: [d.specialization],
+                profile_photo: d.image,
+                portfolio: portfolio ? {
+                    ...portfolio,
+                    projects: portfolio.projects.map((project) => ({
+                        ...project,
+                        image: `/asset/IMAGES/architects_images/architect_work_experience/${portfolio.directory}/${encodeURIComponent(project.image)}`
+                    }))
+                } : null,
+                services: [],
+                reviews: []
+            }
+        });
+    }
+
     const d = db.prepare(`
         SELECT u.id, u.name, dp.*
         FROM users u
@@ -145,17 +194,39 @@ router.get("/marketplace/products", (_req, res) => {
         ORDER BY p.created_at DESC
     `).all();
 
-    res.json({
-        success: true,
-        products: rows.map((p) => ({
+    const sellerProducts = rows.map((p) => ({
             ...p,
             images: parseJsonSafe(p.images_json, []),
             effective_price: p.discount_price !== null && p.discount_price < p.price ? p.discount_price : p.price
-        }))
-    });
+        }));
+    const catalogProducts = db.prepare("SELECT * FROM catalog_products WHERE status = 'active' ORDER BY rowid DESC").all()
+        .map((p) => ({
+            ...p,
+            store_name: "Decora Collection",
+            images: p.image ? [p.image] : [],
+            effective_price: p.price,
+            is_catalog: true
+        }));
+
+    res.json({ success: true, products: [...sellerProducts, ...catalogProducts] });
 });
 
 router.get("/marketplace/products/:id", (req, res) => {
+    const catalogProduct = db.prepare("SELECT * FROM catalog_products WHERE id = ? AND status = 'active'").get(req.params.id);
+    if (catalogProduct) {
+        return res.json({
+            success: true,
+            product: {
+                ...catalogProduct,
+                store_name: "Decora Collection",
+                images: catalogProduct.image ? [catalogProduct.image] : [],
+                effective_price: catalogProduct.price,
+                is_catalog: true
+            },
+            reviews: []
+        });
+    }
+
     const p = db.prepare(`
         SELECT p.*, fs.store_name, fs.city AS store_city
         FROM products p
@@ -175,7 +246,11 @@ router.get("/marketplace/products/:id", (req, res) => {
 
     res.json({
         success: true,
-        product: { ...p, images: parseJsonSafe(p.images_json, []) },
+        product: {
+            ...p,
+            images: parseJsonSafe(p.images_json, []),
+            effective_price: p.discount_price !== null && p.discount_price < p.price ? p.discount_price : p.price
+        },
         reviews
     });
 });
@@ -216,20 +291,27 @@ router.post("/marketplace/orders", requireAuth, requireRole("customer"), (req, r
                 isDbProduct: true
             });
         } else {
-            // Static catalog item fallback (preserves existing catalog checkout)
-            const unitPrice = Number(item.price) || 0;
-            if (unitPrice <= 0 || !item.name) {
-                return res.status(400).json({ success: false, message: "Invalid product in cart." });
+            const catalogProduct = db.prepare("SELECT * FROM catalog_products WHERE id = ? AND status = 'active'").get(item.id);
+            if (!catalogProduct) {
+                return res.status(400).json({ success: false, message: "Product is no longer available." });
             }
+            if (catalogProduct.stock_quantity < qty) {
+                return res.status(400).json({
+                    success: false,
+                    message: `Insufficient stock for '${catalogProduct.name}'. Available: ${catalogProduct.stock_quantity}.`
+                });
+            }
+            const unitPrice = catalogProduct.price;
             totalAmount += unitPrice * qty;
             resolvedItems.push({
-                product_id: String(item.id),
+                product_id: catalogProduct.id,
                 store_id: null,
                 owner_user_id: null,
-                product_name: String(item.name),
+                product_name: catalogProduct.name,
                 quantity: qty,
                 unit_price: unitPrice,
-                isDbProduct: false
+                isDbProduct: false,
+                isCatalogProduct: true
             });
         }
     }
@@ -248,6 +330,9 @@ router.post("/marketplace/orders", requireAuth, requireRole("customer"), (req, r
 
         if (ri.isDbProduct) {
             db.prepare("UPDATE products SET stock_quantity = stock_quantity - ?, sold_quantity = sold_quantity + ? WHERE id = ?")
+                .run(ri.quantity, ri.quantity, ri.product_id);
+        } else if (ri.isCatalogProduct) {
+            db.prepare("UPDATE catalog_products SET stock_quantity = stock_quantity - ?, sold_quantity = sold_quantity + ? WHERE id = ?")
                 .run(ri.quantity, ri.quantity, ri.product_id);
         }
         if (ri.owner_user_id) {

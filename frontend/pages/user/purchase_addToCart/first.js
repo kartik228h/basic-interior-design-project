@@ -14,8 +14,13 @@ function formatPrice(price) {
 }
 
 function getImageUrl(image) {
-    if (/^https?:\/\//i.test(image)) {
+    if (/^(https?:|data:|blob:)/i.test(image)) {
         return image;
+    }
+
+    if (image && image.startsWith("/")) {
+        const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
+        return `${apiBase}${image}`;
     }
 
     if (image && image.includes("asset/")) {
@@ -161,7 +166,7 @@ document.getElementById("checkout-button").addEventListener("click", async () =>
         saveCart();
         alert(`Order #${orderData.orderId} placed successfully! Total: ₹${Number(orderData.totalAmount).toLocaleString("en-IN")}`);
     } catch {
-        alert("Checkout is ready for the selected furniture items (backend offline).");
+        alert("Unable to reach the backend to complete your order.");
     }
 });
 

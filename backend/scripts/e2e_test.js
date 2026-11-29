@@ -45,6 +45,18 @@ async function run() {
     assert.equal(health.status, 200);
     assert.equal(health.data.success, true);
 
+    // Verify seeded catalogs are served from the backend
+    const publicDesigners = await req("/api/marketplace/designers");
+    assert.equal(publicDesigners.status, 200);
+    assert.ok(publicDesigners.data.designers.some((designer) => designer.id === "catalog-adarsh"));
+
+    const publicProducts = await req("/api/marketplace/products");
+    assert.equal(publicProducts.status, 200);
+    assert.ok(publicProducts.data.products.some((product) => product.id === "chair-wooden_chair-chair1"));
+    const catalogProduct = await req("/api/marketplace/products/chair-wooden_chair-chair1");
+    assert.equal(catalogProduct.status, 200);
+    assert.equal(catalogProduct.data.product.price, 1500);
+
     // 2. Register Customer
     const regCust = await req("/api/auth/register", {
         method: "POST",

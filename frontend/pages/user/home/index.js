@@ -88,6 +88,10 @@ function showMessage(text, isError = false) {
 
 function resolveCatalogImage(image) {
     try {
+        if (image?.startsWith("/")) {
+            const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
+            return `${apiBase}${image}`;
+        }
         return new URL(image, catalogPageUrl).href;
     } catch {
         return fallbackProductImage;
@@ -176,6 +180,8 @@ function renderFurniture() {
         furnitureGrid.appendChild(card);
     });
 }
+
+window.addEventListener("catalog-products-loaded", renderFurniture);
 
 function renderSelection() {
     const count = selectedProducts.size;

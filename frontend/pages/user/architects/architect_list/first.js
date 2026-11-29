@@ -1,88 +1,74 @@
-//array containing the data of the architects
-const architects = [
-    {name:"adarsh", experience:12, rating:4.5, location:"delhi", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/aadarsh%20verma.jpg"},
-    {name:"lakshi", experience:8, rating:4.2, location:"mumbai", specialization:"commercial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_02.png"},
-    {name:"samit", experience:15, rating:4.4, location:"bangalore", specialization:"industrial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/samit.jpg"},
-    {name:"chavvi", experience:10, rating:4.8, location:"delhi", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_01.png"},
-    {name:"priyanshi", experience:7, rating:4.1, location:"mumbai", specialization:"commercial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_05.png"},
-    {name:"siddharth", experience:20, rating:4.0, location:"bangalore", specialization:"industrial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_06.png"},
-    {name:"rohit", experience:5, rating:4.0, location:"delhi", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_07.png"},
-    {name:"srishti", experience:12, rating:4.6, location:"mumbai", specialization:"commercial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_08.png"},
-    {name:"sandhya", experience:9, rating:4.4, location:"bangalore", specialization:"industrial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_09.png"},
-    {name:"harshit", experience:11, rating:4.5, location:"delhi", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_10.png"},
-    {name:"sanyam", experience:14, rating:4.7, location:"pune", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/sanyam%20goel.jpg"},
-    {name:"vikrami", experience:18, rating:4.7, location:"hyderabad", specialization:"commercial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_12.png"},
-    {name:"neha", experience:6, rating:4.1, location:"delhi", specialization:"interior", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_13.png"},
-    {name:"arya", experience:13, rating:4.5, location:"mumbai", specialization:"industrial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_14.png"},
-    {name:"meera", experience:16, rating:4.7, location:"bangalore", specialization:"landscape", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_11.png"},
-    {name:"riha", experience:9, rating:4.2, location:"pune", specialization:"commercial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_03.png"},
-    {name:"isha", experience:11, rating:4.4, location:"hyderabad", specialization:"residential", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_17.png"},
-    {name:"karan", experience:22, rating:4.0, location:"delhi", specialization:"industrial", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_18.png"},
-    {name:"danav", experience:8, rating:4.3, location:"mumbai", specialization:"interior", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_19.png"},
-    {name:"yash", experience:10, rating:4.0, location:"bangalore", specialization:"landscape", image:"../../../../asset/IMAGES/architects_images/architect_identity_images/architect_20.png"}
-];
-
+const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
 const architectCount = document.getElementById("architect-count");
-architectCount.textContent = `${architects.length} architects`;
-
 const architectList = document.getElementById("architect-list");
-//function to display the architects in the architect list
-function displayArchitects(architects){
-architectList.replaceChildren();
-for(let i=0; i<architects.length; i++){
-    const architect = document.createElement("a");
-    architect.className = "architect-card";
-    const detailsUrl = new URL("../architect_details/index.html", window.location.href);
-    detailsUrl.search = new URLSearchParams({
-        name: architects[i].name,
-        experience: architects[i].experience,
-        rating: architects[i].rating,
-        location: architects[i].location,
-        specialization: architects[i].specialization,
-        image: architects[i].image
-    }).toString();
-    architect.href = detailsUrl.toString();
-    const architect_details = document.createElement("div");
-    architect_details.className = "architect-details";
-    //details of the architect
-    const architect_name = document.createElement("h3");
-    const architect_experience = document.createElement("p");
-    const architect_rating = document.createElement("p");
-    const architect_location = document.createElement("p");
-    const architect_specialization = document.createElement("p");
-    const img = document.createElement("img");
-    img.src = architects[i].image;
-    img.alt = architects[i].name;
-    img.className = "architect-image";
-    //adding the details to the architect card
-    architect_name.textContent = architects[i].name;
-    architect_experience.textContent = `${architects[i].experience} years experience`;
-    architect_rating.textContent = `Rating ${architects[i].rating}/5`;
-    architect_location.textContent = architects[i].location;
-    architect_specialization.textContent = architects[i].specialization;
-    //adding the details to the architect card
-    architect.appendChild(img);
-    architect_details.appendChild(architect_name);
-    architect_details.appendChild(architect_experience);
-    architect_details.appendChild(architect_rating);
-    architect_details.appendChild(architect_location);
-    architect_details.appendChild(architect_specialization);
-    architect.appendChild(architect_details);
-    architectList.appendChild(architect);
-}}
-displayArchitects(architects);
-
-//help to sort architects based on experience or rating
 const sortSelect = document.getElementById("sort-architects");
-sortSelect.addEventListener("change",(event)=>{
-    const selectedValue = event.target.value;
-    // Implement sorting logic based on the selected value
-    // For example, you can sort the architects array based on the selected value
-    if(selectedValue === "experience"){
-        architects.sort((a,b)=>b.experience-a.experience);
+let architects = [];
+
+function renderArchitects() {
+    const sortBy = sortSelect.value;
+    const sortedArchitects = [...architects].sort((a, b) => {
+        if (sortBy === "rating") return b.rating - a.rating;
+        return b.experience - a.experience;
+    });
+
+    architectList.replaceChildren();
+    sortedArchitects.forEach((item) => {
+        const card = document.createElement("a");
+        card.className = "architect-card";
+        const detailsUrl = new URL("../architect_details/index.html", window.location.href);
+        detailsUrl.search = new URLSearchParams({ id: item.id }).toString();
+        card.href = detailsUrl.toString();
+
+        const image = document.createElement("img");
+        image.src = item.image.startsWith("/") ? `${apiBase}${item.image}` : item.image;
+        image.alt = item.name;
+        image.className = "architect-image";
+        image.loading = "lazy";
+
+        const details = document.createElement("div");
+        details.className = "architect-details";
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+        const experience = document.createElement("p");
+        experience.textContent = `${item.experience} years experience`;
+        const rating = document.createElement("p");
+        rating.textContent = `Rating ${item.rating}/5`;
+        const location = document.createElement("p");
+        location.textContent = item.location;
+        const specialization = document.createElement("p");
+        specialization.textContent = item.specialization;
+        details.append(name, experience, rating, location, specialization);
+        card.append(image, details);
+        architectList.appendChild(card);
+    });
+
+    architectCount.textContent = `${architects.length} ${architects.length === 1 ? "architect" : "architects"}`;
+}
+
+async function loadArchitects() {
+    try {
+        const response = await fetch(`${apiBase}/api/marketplace/designers`);
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.designers)) {
+            throw new Error(data.message || "Could not load architects.");
+        }
+        architects = data.designers.map((designer) => ({
+            id: String(designer.id),
+            name: designer.name || "Interior designer",
+            experience: Number(designer.years_experience) || 0,
+            rating: Number(designer.avg_rating) || 0,
+            location: designer.city || designer.location || "Location not provided",
+            specialization: Array.isArray(designer.specializations)
+                ? designer.specializations.join(", ")
+                : designer.specializations || "Interior design",
+            image: designer.profile_photo || "/asset/IMAGES/architects_images/architect_identity_images/architect_01.png"
+        }));
+        renderArchitects();
+    } catch (error) {
+        architectList.textContent = error.message || "Architects could not be loaded.";
+        architectCount.textContent = "0 architects";
     }
-    else if(selectedValue === "rating"){
-        architects.sort((a,b)=>b.rating-a.rating);
-    }
-    displayArchitects(architects);
-})
+}
+
+sortSelect.addEventListener("change", renderArchitects);
+loadArchitects();
