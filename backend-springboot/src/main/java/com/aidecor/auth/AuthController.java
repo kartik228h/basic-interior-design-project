@@ -3,6 +3,7 @@ package com.aidecor.auth;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.Map;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +21,11 @@ public class AuthController {
     public AuthController(AuthService authService, CsrfService csrfService, UserRepository users) { this.authService = authService; this.csrfService = csrfService; this.users = users; }
 
     @GetMapping("/csrf")
-    public Map<String, String> csrf(HttpServletRequest request) { return Map.of("token", csrfService.token(request)); }
+    public ResponseEntity<Map<String, String>> csrf(HttpServletRequest request) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(Map.of("token", csrfService.token(request)));
+    }
 
     @PostMapping("/register")
     public ResponseEntity<Map<String, Object>> register(@RequestBody Credentials body, HttpServletRequest request) {
