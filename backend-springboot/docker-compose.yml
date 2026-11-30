@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: aidecor-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: aidecor
+      POSTGRES_USER: aidecor
+      POSTGRES_PASSWORD: aidecor
+    volumes:
+      - aidecor-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aidecor -d aidecor"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  aidecor-postgres-data:

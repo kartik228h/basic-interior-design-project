@@ -39,13 +39,29 @@
         </ul>
       </nav>
 
-      <a
-        class="login-button"
-        href="../../../login/login.html"
-        aria-label="Login to AI Decor"
-      >
-        <span>Login</span>
-      </a>
+      <div class="account-actions">
+        <a
+          class="login-button"
+          id="account-link"
+          href="../../../login/login.html"
+          aria-label="Login to AI Decor"
+        >
+          <span id="account-name">Login</span>
+        </a>
+        <div class="profile-menu" id="profile-menu" hidden>
+          <button class="profile-trigger" id="profile-trigger" type="button" aria-label="Open profile menu" aria-expanded="false" aria-haspopup="true">
+            <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5"></circle>
+              <path d="M4.8 20c.7-3.7 3.1-5.7 7.2-5.7s6.5 2 7.2 5.7"></path>
+            </svg>
+          </button>
+          <div class="profile-dropdown" id="profile-dropdown" hidden>
+            <p class="profile-greeting">Signed in as</p>
+            <p class="profile-name" id="profile-name"></p>
+            <button class="profile-logout" id="logout-button" type="button">Log out</button>
+          </div>
+        </div>
+      </div>
       <button
         class="menu-button"
         type="button"

@@ -1,4 +1,8 @@
 const API_URL = "http://localhost:5000/api/ai/design";
+const authHost = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? window.location.hostname
+    : "localhost";
+const AUTH_API_URL = `http://${authHost}:5000/api/auth`;
 const catalogPageUrl = new URL("../furniture/furniture_list/index.html", window.location.href);
 const fallbackProductImage = "../../../asset/IMAGES/home_image/DECORA_IMAGE_AI.png";
 
@@ -309,6 +313,48 @@ function resetAll() {
     renderSelection();
 }
 
+async function loadAccount() {
+    const accountLink = document.querySelector("#account-link");
+    const accountName = document.querySelector("#account-name");
+    const profileMenu = document.querySelector("#profile-menu");
+    const profileName = document.querySelector("#profile-name");
+    try {
+        const response = await fetch(`${AUTH_API_URL}/me`, { credentials: "include" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!result.authenticated || !result.user) return;
+
+        accountName.textContent = result.user.name;
+        accountLink.hidden = true;
+        profileName.textContent = result.user.name;
+        profileMenu.hidden = false;
+    } catch {
+        // Keep the login link available if the account service is offline.
+    }
+}
+
+async function logout() {
+    const logoutButton = document.querySelector("#logout-button");
+    logoutButton.disabled = true;
+    try {
+        const csrfResponse = await fetch(`${AUTH_API_URL}/csrf`, { credentials: "include" });
+        const csrf = await csrfResponse.json().catch(() => ({}));
+        if (!csrfResponse.ok || !csrf.token) throw new Error("Could not verify your session. Refresh and try again.");
+
+        const response = await fetch(`${AUTH_API_URL}/logout`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "X-CSRF-TOKEN": csrf.token }
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || "Could not log out. Please try again.");
+        window.location.reload();
+    } catch (error) {
+        logoutButton.disabled = false;
+        showMessage(error.message || "Could not log out. Please try again.", true);
+    }
+}
+
 const storedQuotaRetryAt = localStorage.getItem(quotaStorageKey);
 if (storedQuotaRetryAt) startQuotaCooldown(storedQuotaRetryAt);
 
@@ -356,3 +402,25 @@ menuButton.addEventListener("click", () => {
 });
 
 renderSelection();
+loadAccount();
+document.querySelector("#logout-button").addEventListener("click", logout);
+const profileTrigger = document.querySelector("#profile-trigger");
+const profileDropdown = document.querySelector("#profile-dropdown");
+profileTrigger.addEventListener("click", () => {
+    const isOpen = profileDropdown.hidden;
+    profileDropdown.hidden = !isOpen;
+    profileTrigger.setAttribute("aria-expanded", String(isOpen));
+});
+document.addEventListener("click", (event) => {
+    if (!event.target.closest("#profile-menu")) {
+        profileDropdown.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
+    }
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !profileDropdown.hidden) {
+        profileDropdown.hidden = true;
+        profileTrigger.setAttribute("aria-expanded", "false");
+        profileTrigger.focus();
+    }
+});
