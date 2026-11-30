@@ -127,6 +127,104 @@ button, input { font: inherit; }
     background: var(--green);
 }
 
+.account-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-self: end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.account-actions .login-button {
+    min-width: 0;
+    flex-shrink: 0;
+    margin-right: 0;
+    white-space: nowrap;
+}
+
+.account-actions #account-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.profile-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.account-actions #account-name {
+    display: block;
+    overflow: hidden;
+    max-width: min(24vw, 180px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-menu { position: relative; }
+
+.profile-trigger {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #bfc7bf;
+    border-radius: 50%;
+    color: var(--green);
+    background: #fff;
+    cursor: pointer;
+}
+
+.profile-trigger:hover, .profile-trigger:focus-visible { color: white; background: var(--green); }
+.profile-trigger .profile-icon { width: 22px; height: 22px; }
+
+.profile-dropdown {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 220px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 14px 32px rgba(31, 41, 35, 0.16);
+}
+
+.profile-greeting, .profile-name { margin: 0; }
+.profile-greeting { color: var(--muted); font-size: 12px; }
+.profile-name { overflow: hidden; margin-top: 4px; color: var(--ink); font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.profile-logout {
+    width: 100%;
+    margin-top: 14px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    color: white;
+    background: var(--green);
+    font-weight: 700;
+    cursor: pointer;
+}
+.profile-logout:hover { background: #24382d; }
+
+@media (max-width: 900px) {
+    .account-actions .login-button {
+        height: 36px;
+        padding-inline: 9px;
+    }
+
+    .account-actions #account-name {
+        max-width: clamp(54px, 20vw, 110px);
+    }
+}
+
 .menu-button { display: none; }
 
 .hero {
