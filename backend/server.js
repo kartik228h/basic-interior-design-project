@@ -10,6 +10,7 @@ import "./db/database.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import designerRoutes from "./routes/designerRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 import sellerRoutes from "./routes/sellerRoutes.js";
 import sharedRoutes from "./routes/sharedRoutes.js";
 import { protectFrontendPages } from "./middleware/authMiddleware.js";
@@ -43,7 +44,14 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({
+    limit: "2mb",
+    verify: (req, _res, buffer) => {
+        if (req.originalUrl.split("?")[0] === "/api/payments/razorpay/webhook") {
+            req.rawBody = Buffer.from(buffer);
+        }
+    }
+}));
 
 const aiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -59,6 +67,7 @@ app.get("/api/health", (_request, response) => {
 
 app.use("/api/ai", aiLimiter, aiRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/designer", designerRoutes);
 app.use("/api/seller", sellerRoutes);
 app.use("/api", sharedRoutes);

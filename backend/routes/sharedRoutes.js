@@ -256,92 +256,12 @@ router.get("/marketplace/products/:id", (req, res) => {
 });
 
 /* ==================== CUSTOMER CHECKOUT & ORDERS ==================== */
-router.post("/marketplace/orders", requireAuth, requireRole("customer"), (req, res) => {
-    const b = req.body || {};
-    const items = Array.isArray(b.items) ? b.items : [];
-    const deliveryAddress = String(b.delivery_address || "").trim();
-
-    if (!items.length) return res.status(400).json({ success: false, message: "Cart is empty." });
-    if (!deliveryAddress) return res.status(400).json({ success: false, message: "Delivery address is required." });
-
-    let totalAmount = 0;
-    const resolvedItems = [];
-
-    for (const item of items) {
-        const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
-        const dbProd = db.prepare("SELECT * FROM products WHERE id = ? AND status = 'active'").get(item.id);
-        if (dbProd) {
-            if (dbProd.stock_quantity < qty) {
-                return res.status(400).json({
-                    success: false,
-                    message: `Insufficient stock for '${dbProd.name}'. Available: ${dbProd.stock_quantity}.`
-                });
-            }
-            const unitPrice = dbProd.discount_price !== null && dbProd.discount_price < dbProd.price
-                ? dbProd.discount_price
-                : dbProd.price;
-            totalAmount += unitPrice * qty;
-            resolvedItems.push({
-                product_id: dbProd.id,
-                store_id: dbProd.store_id,
-                owner_user_id: dbProd.owner_user_id,
-                product_name: dbProd.name,
-                quantity: qty,
-                unit_price: unitPrice,
-                isDbProduct: true
-            });
-        } else {
-            const catalogProduct = db.prepare("SELECT * FROM catalog_products WHERE id = ? AND status = 'active'").get(item.id);
-            if (!catalogProduct) {
-                return res.status(400).json({ success: false, message: "Product is no longer available." });
-            }
-            if (catalogProduct.stock_quantity < qty) {
-                return res.status(400).json({
-                    success: false,
-                    message: `Insufficient stock for '${catalogProduct.name}'. Available: ${catalogProduct.stock_quantity}.`
-                });
-            }
-            const unitPrice = catalogProduct.price;
-            totalAmount += unitPrice * qty;
-            resolvedItems.push({
-                product_id: catalogProduct.id,
-                store_id: null,
-                owner_user_id: null,
-                product_name: catalogProduct.name,
-                quantity: qty,
-                unit_price: unitPrice,
-                isDbProduct: false,
-                isCatalogProduct: true
-            });
-        }
-    }
-
-    const orderRes = db.prepare(`
-        INSERT INTO orders (customer_user_id, customer_name, customer_email, delivery_address, total_amount, payment_status)
-        VALUES (?, ?, ?, ?, ?, 'Paid')
-    `).run(req.user.id, req.user.name, req.user.email, deliveryAddress, totalAmount);
-    const orderId = Number(orderRes.lastInsertRowid);
-
-    for (const ri of resolvedItems) {
-        db.prepare(`
-            INSERT INTO order_items (order_id, product_id, store_id, owner_user_id, product_name, quantity, unit_price, item_status, shipping_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'New', 'Pending')
-        `).run(orderId, ri.product_id, ri.store_id, ri.owner_user_id, ri.product_name, ri.quantity, ri.unit_price);
-
-        if (ri.isDbProduct) {
-            db.prepare("UPDATE products SET stock_quantity = stock_quantity - ?, sold_quantity = sold_quantity + ? WHERE id = ?")
-                .run(ri.quantity, ri.quantity, ri.product_id);
-        } else if (ri.isCatalogProduct) {
-            db.prepare("UPDATE catalog_products SET stock_quantity = stock_quantity - ?, sold_quantity = sold_quantity + ? WHERE id = ?")
-                .run(ri.quantity, ri.quantity, ri.product_id);
-        }
-        if (ri.owner_user_id) {
-            db.prepare("INSERT INTO notifications (user_id, title, message, link) VALUES (?, ?, ?, ?)")
-                .run(ri.owner_user_id, "New Order Received", `Order #${orderId}: ${ri.quantity}x ${ri.product_name}`, "/pages/furniture_owner/dashboard/index.html");
-        }
-    }
-
-    res.status(201).json({ success: true, orderId, totalAmount, message: "Order placed successfully." });
+router.post("/marketplace/orders", requireAuth, requireRole("customer"), (_req, res) => {
+    res.status(410).json({
+        success: false,
+        code: "RAZORPAY_REQUIRED",
+        message: "Direct order creation is disabled. Complete checkout through Razorpay."
+    });
 });
 
 router.get("/customer/orders", requireAuth, requireRole("customer"), (req, res) => {

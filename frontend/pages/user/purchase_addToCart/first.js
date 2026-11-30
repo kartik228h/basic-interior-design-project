@@ -126,8 +126,22 @@ function renderCart() {
     checkoutButton.disabled = false;
 }
 
+function loadRazorpayCheckout() {
+    if (window.Razorpay) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Could not load Razorpay Checkout. Check your connection and try again."));
+        document.body.appendChild(script);
+    });
+}
+
 document.getElementById("checkout-button").addEventListener("click", async () => {
     if (!cart.length) return;
+    const checkoutButton = document.getElementById("checkout-button");
     const apiBase = window.location.port === "5000" ? "" : "http://localhost:5000";
     const token = localStorage.getItem("decora_auth_token") || "";
     const headers = { "Content-Type": "application/json" };
@@ -148,25 +162,70 @@ document.getElementById("checkout-button").addEventListener("click", async () =>
         const address = window.prompt("Enter your delivery address:");
         if (!address || !address.trim()) return;
 
-        const orderRes = await fetch(`${apiBase}/api/marketplace/orders`, {
+        checkoutButton.disabled = true;
+
+        const orderRes = await fetch(`${apiBase}/api/payments/razorpay/order`, {
             method: "POST",
             headers,
             credentials: "include",
             body: JSON.stringify({
                 delivery_address: address.trim(),
-                items: cart.map((item) => ({ id: item.id, name: item.name, price: item.price, quantity: item.quantity }))
+                items: cart.map((item) => ({ id: item.id, quantity: item.quantity }))
             })
         });
         const orderData = await orderRes.json().catch(() => ({}));
         if (!orderRes.ok || !orderData.success) {
-            alert(orderData.message || "Could not place order.");
+            checkoutButton.disabled = false;
+            alert(orderData.message || "Could not start the Razorpay payment.");
             return;
         }
-        cart = [];
-        saveCart();
-        alert(`Order #${orderData.orderId} placed successfully! Total: ₹${Number(orderData.totalAmount).toLocaleString("en-IN")}`);
-    } catch {
-        alert("Unable to reach the backend to complete your order.");
+
+        await loadRazorpayCheckout();
+
+        const razorpay = new window.Razorpay({
+            key: orderData.keyId,
+            amount: orderData.amount,
+            currency: orderData.currency,
+            name: orderData.name,
+            description: orderData.description,
+            order_id: orderData.razorpayOrderId,
+            prefill: orderData.prefill,
+            handler: async (paymentResponse) => {
+                try {
+                    const verifyRes = await fetch(`${apiBase}/api/payments/razorpay/verify`, {
+                        method: "POST",
+                        headers,
+                        credentials: "include",
+                        body: JSON.stringify(paymentResponse)
+                    });
+                    const verifyData = await verifyRes.json().catch(() => ({}));
+                    if (!verifyRes.ok || !verifyData.success) {
+                        checkoutButton.disabled = false;
+                        alert(verifyData.message || "Payment was received but verification failed. Please contact support.");
+                        return;
+                    }
+                    cart = [];
+                    saveCart();
+                    alert(`Order #${verifyData.orderId} placed successfully! Total: ₹${Number(verifyData.totalAmount).toLocaleString("en-IN")}`);
+                } catch {
+                    checkoutButton.disabled = false;
+                    alert("Payment was received but verification failed. Please contact support.");
+                }
+            },
+            modal: {
+                ondismiss: () => {
+                    checkoutButton.disabled = false;
+                }
+            }
+        });
+
+        razorpay.on("payment.failed", (response) => {
+            alert(response?.error?.description || "Payment failed. Please try again.");
+        });
+        razorpay.open();
+    } catch (error) {
+        checkoutButton.disabled = false;
+        alert(error?.message || "Unable to reach the backend to complete your order.");
     }
 });
 

@@ -257,6 +257,8 @@ CREATE TABLE IF NOT EXISTS orders (
     delivery_address TEXT NOT NULL,
     total_amount REAL NOT NULL,
     payment_status TEXT NOT NULL DEFAULT 'Paid',
+    razorpay_order_id TEXT DEFAULT '',
+    razorpay_payment_id TEXT DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -275,6 +277,22 @@ CREATE TABLE IF NOT EXISTS order_items (
     tracking_id TEXT DEFAULT '',
     dispatch_date TEXT DEFAULT '',
     expected_delivery_date TEXT DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS payment_orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    razorpay_order_id TEXT NOT NULL UNIQUE,
+    razorpay_payment_id TEXT DEFAULT '',
+    amount INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    receipt TEXT DEFAULT '',
+    items_json TEXT NOT NULL,
+    delivery_address TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'created' CHECK(status IN ('created', 'paid', 'failed')),
+    order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -327,6 +345,20 @@ CREATE INDEX IF NOT EXISTS idx_catalog_products_category ON catalog_products(cat
 CREATE INDEX IF NOT EXISTS idx_order_items_owner ON order_items(owner_user_id);
 CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id);
 CREATE INDEX IF NOT EXISTS idx_requests_prof ON client_requests(professional_user_id);
+`);
+
+const orderColumns = new Set(db.prepare("PRAGMA table_info(orders)").all().map((column) => column.name));
+if (!orderColumns.has("razorpay_order_id")) {
+    db.exec("ALTER TABLE orders ADD COLUMN razorpay_order_id TEXT DEFAULT '';");
+}
+if (!orderColumns.has("razorpay_payment_id")) {
+    db.exec("ALTER TABLE orders ADD COLUMN razorpay_payment_id TEXT DEFAULT '';");
+}
+
+db.exec(`
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_razorpay_payment_id
+    ON orders(razorpay_payment_id) WHERE razorpay_payment_id <> '';
+CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders(user_id);
 `);
 
 const insertCatalogArchitect = db.prepare(`
