@@ -22,6 +22,12 @@
                 <h1>Welcome back</h1>
                 <p>Login to continue designing.</p>
 
+                <div class="role-selector login-role-selector" role="radiogroup" aria-label="Login as">
+                    <button type="button" class="role-pill active" data-login-role="customer">Customer</button>
+                    <button type="button" class="role-pill" data-login-role="interior_designer">Interior Designer</button>
+                    <button type="button" class="role-pill" data-login-role="furniture_owner">Furniture Owner</button>
+                </div>
+
                 <form id="login-form">
                     <label for="login-email">Email</label>
                     <input type="email" id="login-email" placeholder="Enter your email" required autocomplete="email">

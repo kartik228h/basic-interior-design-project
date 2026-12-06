@@ -15,6 +15,7 @@ const regNameLabel = document.getElementById("reg-name-label");
 const regPhoneInput = document.getElementById("reg-phone");
 
 let selectedRole = "customer";
+let loginRole = "customer";
 
 function showAlert(message, type = "error") {
     authAlert.textContent = message;
@@ -42,6 +43,7 @@ function updateRoleFields(role) {
     regPhoneInput.required = role !== "customer";
     document.getElementById("reg-prof-title").required = role === "interior_designer";
     document.getElementById("reg-designer-city").required = role === "interior_designer";
+    document.getElementById("reg-specializations").required = role === "interior_designer";
     document.getElementById("reg-store-name").required = role === "furniture_owner";
     document.getElementById("reg-seller-city").required = role === "furniture_owner";
 }
@@ -69,6 +71,13 @@ rolePills.forEach((pill) => {
     pill.addEventListener("click", () => updateRoleFields(pill.dataset.role));
 });
 
+document.querySelectorAll("[data-login-role]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+        loginRole = pill.dataset.loginRole;
+        document.querySelectorAll("[data-login-role]").forEach((item) => item.classList.toggle("active", item === pill));
+    });
+});
+
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     showAlert("");
@@ -83,7 +92,7 @@ loginForm.addEventListener("submit", async (event) => {
 
         const { response, data } = await apiFetch("/api/auth/login", {
             method: "POST",
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ email, password, role: loginRole })
         });
 
         if (!response.ok || !data.success) {
